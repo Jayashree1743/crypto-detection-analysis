@@ -1,0 +1,82 @@
+# Prometheus configuration for Crypto Manipulation Detection System
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'crypto-manipulation-detector'
+    environment: 'production'
+
+rule_files:
+  - "alert_rules.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+scrape_configs:
+  # Crypto Manipulation Detection API
+  - job_name: 'crypto-manipulation-api'
+    static_configs:
+      - targets: ['api-server:8000']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+    scrape_timeout: 5s
+
+  # Kafka metrics
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['kafka:9092']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # Spark metrics
+  - job_name: 'spark-master'
+    static_configs:
+      - targets: ['spark-master:8080']
+    metrics_path: '/metrics/applications'
+    scrape_interval: 30s
+
+  # Redis metrics
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # PostgreSQL metrics (requires postgres_exporter)
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # Node metrics (system metrics)
+  - job_name: 'node'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # Custom manipulation detection metrics
+  - job_name: 'manipulation-detector'
+    static_configs:
+      - targets: ['api-server:8000']
+    metrics_path: '/metrics/manipulation'
+    scrape_interval: 5s
+    scrape_timeout: 3s
+
+  # Data ingestion metrics
+  - job_name: 'data-ingestion'
+    static_configs:
+      - targets: ['data-ingestion:8080']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+
+  # Feature extraction metrics
+  - job_name: 'feature-extraction'
+    static_configs:
+      - targets: ['feature-extraction:8081']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
